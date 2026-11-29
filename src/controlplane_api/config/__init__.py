@@ -66,14 +66,6 @@ class Settings(BaseSettings):
     host_main_domain: str = "fsrapp.com"
     host_main_domain_prefix: str = "demo"  # Prefix for subdomains, e.g., demo.fsrapp.com. Change as needed.
 
-    redis_uri: str = Field(
-        default="redis://localhost:6372",
-        validation_alias=AliasChoices("REDIS_URI", "REDIS_URL"),
-    )
-    celery_result_backend: str = "redis://localhost:6372/0"
-    celery_broker_url: str = "redis://localhost:6372/0"
-
-
     fastapi_env: str = "development"  # Options: "development", "production"
 
     smtp_user: str = ""

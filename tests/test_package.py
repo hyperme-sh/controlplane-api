@@ -32,6 +32,14 @@ def test_identity_uses_shared_settings(monkeypatch):
     assert identity.usable_api_key_exchange_secret() == settings.usable_api_key_exchange_secret()
 
 
+def test_settings_schema_contains_no_cache_or_broker_fields():
+    from controlplane_api.config import Settings
+
+    for name, field in Settings.model_fields.items():
+        values = (name, field.alias, field.validation_alias, field.serialization_alias, field.default)
+        assert all(term not in repr(values).lower() for term in ("redis", "celery")), name
+
+
 def test_plain_health_and_version_http(monkeypatch):
     for key in ('CPEDGE_HYPERMESH_SERVICE_URL', 'GIT_SHA', 'SOURCE_SHA', 'HYPERMESH_SOURCE_SHA', 'BUILT_AT', 'SPANOPTICON_IMAGE_DIGEST', 'IMAGE_DIGEST'):
         monkeypatch.delenv(key, raising=False)
