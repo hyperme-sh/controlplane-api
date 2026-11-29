@@ -78,8 +78,8 @@ def qualify(wheel, output):
     rotation_path = 'controlplane_api/config/__init__.py'
     if (rotation.get('schema_version') != 1 or rotation.get('runtime_path') != rotation_path
             or before['packaged_file_sha256'].get(rotation_path) != rotation['before_sha256']
-            or after['packaged_file_sha256'].get(rotation_path) != rotation['after_sha256']):
-        raise ValueError('Edge settings differ from the declared transition')
+            or after['packaged_file_sha256'].get(rotation_path) != rotation['after_broker_removal_sha256']):
+        raise ValueError('Edge secret and broker settings differ from the declared transitions')
     health_only['packaged_file_sha256'][rotation_path] = rotation['before_sha256']
     if (installer.get('METADATA') != rotation['metadata_after_sha256']
             or definition['dist_info_sha256']['METADATA'] != rotation['metadata_before_sha256']):
