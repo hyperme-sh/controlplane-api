@@ -239,3 +239,9 @@ See [public distribution preparation](docs/public-distribution.md) for the consu
 Runtime builds do not download or bundle third-party source archives. Owner
 LICENSE/NOTICE and dependency legal texts remain in the image. Source-bundle
 records describe earlier builds only; no separate source container is introduced.
+
+## Container image selection
+
+Container builds and CI select images by version or channel tag. CI checks
+Dockerfiles, Compose files, and workflow image declarations for digest selectors.
+A resolved digest may be recorded as provenance.
