@@ -16,13 +16,13 @@ def test_all_public_modules_import_without_legacy_services():
         assert importlib.util.find_spec(name) is None
 
 
-@pytest.mark.parametrize('name,sha', [
-    ('controlplane-identity', 'a2cb7f055dced17f76e64009395ffb7599557a71'),
-    ('controlplane-events', '8f16587d105f7352891a1d9d77ec8305bbf5cd29'),
+@pytest.mark.parametrize('name,ref', [
+    ('controlplane-identity', 'v0.15.0'),
+    ('controlplane-events', 'v0.1.2'),
 ])
-def test_dependency_metadata(name, sha):
+def test_dependency_metadata(name, ref):
     dep, = [d for d in requires('controlplane-api') if d.startswith(name + ' ')]
-    assert dep == f'{name} @ git+https://github.com/hyperme-sh/{name}.git@{sha}'
+    assert dep == f'{name} @ git+https://github.com/hyperme-sh/{name}.git@{ref}'
 
 
 def test_identity_uses_shared_settings(monkeypatch):

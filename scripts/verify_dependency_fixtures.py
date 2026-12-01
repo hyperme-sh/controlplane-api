@@ -8,6 +8,15 @@ import sys
 import tomllib
 import zipfile
 
+_GIT_PIN = re.compile(
+    r'(controlplane-[a-z]+) @ git\+https://github.com/hyperme-sh/\1\.git@(.+)'
+)
+_COMMIT = re.compile(r'^[0-9a-f]{40}$')
+_TAG = re.compile(r'^v\d+\.\d+\.\d+$')
+_LOCK_GIT = re.compile(
+    r'https://github.com/hyperme-sh/(?P<name>controlplane-[a-z]+)\.git\?rev=(?P<ref>[^#]+)#(?P<revision>[0-9a-f]{40})'
+)
+
 
 def verify(root):
     root = Path(root)
@@ -17,22 +26,36 @@ def verify(root):
     lock = tomllib.loads((root / 'uv.lock').read_text())
     declared = {}
     for requirement in project['project']['dependencies']:
-        if 'git+' in requirement:
-            match = re.fullmatch(r'(controlplane-[a-z]+) @ git\+https://github.com/hyperme-sh/\1\.git@([0-9a-f]{40})', requirement)
-            if not match or match[1] in declared:
-                raise ValueError('Unsupported or duplicate dependency pin')
-            declared[match[1]] = match[2]
+        if 'git+' not in requirement:
+            continue
+        match = _GIT_PIN.fullmatch(requirement)
+        if not match or match[1] in declared:
+            raise ValueError('Unsupported or duplicate dependency pin')
+        ref = match[2]
+        if not (_COMMIT.fullmatch(ref) or _TAG.fullmatch(ref)):
+            raise ValueError('Unsupported dependency pin')
+        declared[match[1]] = ref
     if not declared or len(records) != len(declared) or {r['distribution'] for r in records} != set(declared):
         raise ValueError('Fixture inventory differs from declared dependencies')
     wheels = []
     for record in records:
         name = record['distribution']
         revision = record['dependency_revision']
-        if declared[name] != revision or record['artifact_revision'] != revision:
+        if record['artifact_revision'] != revision:
+            raise ValueError('Fixture does not match dependency revision')
+        pin = declared[name]
+        if _TAG.fullmatch(pin):
+            expected_ref = record.get('git_ref', pin)
+            if pin != expected_ref:
+                raise ValueError('Fixture does not match dependency tag pin')
+        elif pin != revision or record['artifact_revision'] != revision:
             raise ValueError('Fixture does not match dependency revision')
         entries = [p for p in lock['package'] if p['name'] == name]
-        git = f'https://github.com/hyperme-sh/{name}.git?rev={revision}#{revision}'
+        git = f'https://github.com/hyperme-sh/{name}.git?rev={pin}#{revision}'
         if len(entries) != 1 or entries[0]['version'] != record['version'] or entries[0]['source'] != {'git': git}:
+            raise ValueError('Fixture does not match locked dependency')
+        lock_match = _LOCK_GIT.fullmatch(entries[0]['source']['git'])
+        if not lock_match or lock_match.group('ref') != pin or lock_match.group('revision') != revision:
             raise ValueError('Fixture does not match locked dependency')
         filename = record['wheel']
         if Path(filename).name != filename or not filename.endswith('.whl'):

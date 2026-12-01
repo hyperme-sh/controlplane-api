@@ -37,12 +37,12 @@ HTTP metrics use the matched route template. `GET /metrics` is a separate thread
 
 ## Practical use
 
-The package on this line is **0.23.0** and requires **Python 3.13+**. [uv](https://docs.astral.sh/uv/) **0.11.26** matches CI. Two dependencies are pinned by full commit in `pyproject.toml` and `uv.lock`:
+The package on this line is **0.23.0** and requires **Python 3.13+**. [uv](https://docs.astral.sh/uv/) **0.11.26** matches CI. Two dependencies are pinned by release tag in `pyproject.toml` and `uv.lock`:
 
-| Package | Repository | Commit |
+| Package | Repository | Tag |
 |---|---|---|
-| `controlplane-identity` | [hyperme-sh/controlplane-identity](https://github.com/hyperme-sh/controlplane-identity) | `a2cb7f055dced17f76e64009395ffb7599557a71` |
-| `controlplane-events` | [hyperme-sh/controlplane-events](https://github.com/hyperme-sh/controlplane-events) | `2a49f9af5f6c4dc9d6c4ddebc83c41d6331e2c87` |
+| `controlplane-identity` | [hyperme-sh/controlplane-identity](https://github.com/hyperme-sh/controlplane-identity) | `v0.15.0` |
+| `controlplane-events` | [hyperme-sh/controlplane-events](https://github.com/hyperme-sh/controlplane-events) | `v0.1.2` |
 
 The stable tag [`v0.24.0`](https://github.com/hyperme-sh/controlplane-api/releases/tag/v0.24.0) is a published build whose wheel is `controlplane_api-0.24.0`. Automatic package prereleases are not published. Channel rules are in [docs/releasing.md](docs/releasing.md).
 
@@ -168,7 +168,7 @@ bash scripts/check-package.sh
 
 `scripts/check-package.sh` checks `uv.lock`, builds a wheel and sdist, runs the test suite from the source tree, from that wheel installed outside the checkout, and from a wheel rebuilt from the sdist. The two wheels must carry the same runtime sources, and their exported release contracts must match.
 
-Pull requests run the same script with `--fixtures`. That path installs the checked-in wheels in `tests_artifacts/dependencies` for `controlplane-identity` and `controlplane-events`. Main validation resolves those pinned commits from Git. See [docs/releasing.md](docs/releasing.md) for qualification records and stable tags.
+Pull requests run the same script with `--fixtures`. That path installs the checked-in wheels in `tests_artifacts/dependencies` for `controlplane-identity` and `controlplane-events`. Main validation resolves those pinned tags from Git. See [docs/releasing.md](docs/releasing.md) for qualification records and stable tags.
 
 ## Release and versioning
 
