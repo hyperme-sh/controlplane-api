@@ -34,8 +34,13 @@ def test_tampered_artifact_fails(root):
 def test_changed_pin_requires_matching_artifact(root, name):
     record = json.loads((root/'tests_artifacts/dependencies/manifest.json').read_text())['dependencies'][0]
     p = root/name
-    p.write_text(p.read_text().replace(record['dependency_revision'], 'a'*40))
-    with pytest.raises(ValueError, match='dependency'):
+    text = p.read_text()
+    if name == 'pyproject.toml':
+        text = text.replace('@' + record['git_ref'], '@v9.9.9')
+    else:
+        text = text.replace(record['dependency_revision'], 'a' * 40)
+    p.write_text(text)
+    with pytest.raises(ValueError, match='dependency|locked'):
         module.verify(root)
 
 
