@@ -225,7 +225,7 @@ rebuilt-source package contracts; these are temporary build inputs, not publishe
 package releases. CI keeps results in job logs and uploads no Actions archives.
 
 [Infra #993](https://github.com/FyberLabs/infra/issues/993) tracks remaining owner
-NOTICE and third-party notices, reachable-history and older-image reviews, and
+NOTICE and third-party notices, reachable-history review, and
 GHCR container preparation. This repository provides shared scaffolding rather
 than a standalone application, so a container must have an explicit consumer
 contract before publication. No new runtime entrypoint is implied. Existing
@@ -241,6 +241,8 @@ LICENSE/NOTICE and dependency legal texts remain in the image. Source-bundle
 records describe earlier builds only; no separate source container is introduced.
 
 ## Container image selection
+
+CI qualifies the current build. Historical registry image reviews have been retired.
 
 Container builds and CI select images by version or channel tag. CI checks
 Dockerfiles, Compose files, and workflow image declarations for digest selectors.
