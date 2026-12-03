@@ -10,6 +10,7 @@ from verify_release_candidate import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 _IDENTITY_REQUIREMENT = b'Requires-Dist: controlplane-identity @ git+https://github.com/hyperme-sh/controlplane-identity.git@'
+_APPROVED_VERSION = '0.23.1'
 
 
 def prove(before, after, definition, installer):
@@ -42,10 +43,10 @@ def qualify(wheel, output):
             or recorded['version'] != definition['version']):
         raise ValueError('Historical qualification differs from verified baseline')
     contract, evidence = snapshot(wheel)
-    if evidence['version'] != definition['version']:
-        raise ValueError('This transition does not authorize a version change')
+    if evidence['version'] != _APPROVED_VERSION:
+        raise ValueError('Expected the approved API v0.23.1 package version')
     with zipfile.ZipFile(wheel) as archive:
-        prefix = f"controlplane_api-{definition['version']}.dist-info/"
+        prefix = f'controlplane_api-{_APPROVED_VERSION}.dist-info/'
         installer = {name.removeprefix(prefix): hashlib.sha256(archive.read(name)).hexdigest()
                      for name in archive.namelist() if name.startswith(prefix) and name != prefix + 'RECORD'}
     with zipfile.ZipFile(wheel) as archive:
@@ -59,8 +60,13 @@ def qualify(wheel, output):
         identity_pin = _IDENTITY_REQUIREMENT + b'v0.16.0\n'
         if metadata.count(identity_pin) != 1:
             raise ValueError('Expected the reviewed Identity v0.16.0 dependency')
+        version_field = f'\nVersion: {_APPROVED_VERSION}\n'.encode()
+        if metadata.count(version_field) != 1:
+            raise ValueError('Expected the approved version field in API wheel metadata')
         previous_metadata = metadata.replace(marker, b'', 1).replace(
             identity_pin, _IDENTITY_REQUIREMENT + b'v0.15.0\n', 1
+        ).replace(
+            version_field, f"\nVersion: {definition['version']}\n".encode(), 1
         )
         installer['METADATA'] = hashlib.sha256(previous_metadata).hexdigest()
         del installer['licenses/NOTICE']
@@ -96,8 +102,8 @@ def qualify(wheel, output):
     output.mkdir(parents=True, exist_ok=False)
     (output / 'contract.json').write_bytes(contract)
     (output / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n')
-    manifest = {'schema_version': 1, 'line': definition['version'].rsplit('.', 1)[0], 'components': {
-        'controlplane-api': {'version': definition['version'], 'contract': 'contract.json',
+    manifest = {'schema_version': 1, 'line': _APPROVED_VERSION.rsplit('.', 1)[0], 'components': {
+        'controlplane-api': {'version': _APPROVED_VERSION, 'contract': 'contract.json',
                             'contract_sha256': evidence['contract_sha256'],
                             'artifact': {'kind': 'package', 'sha256': evidence['wheel_sha256'],
                                          'uri': 'urn:sha256:' + evidence['wheel_sha256']}}}}

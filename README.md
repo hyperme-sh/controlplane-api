@@ -37,7 +37,7 @@ HTTP metrics use the matched route template. `GET /metrics` is a separate thread
 
 ## Practical use
 
-The package on this line is **0.23.0** and requires **Python 3.13+**. [uv](https://docs.astral.sh/uv/) **0.11.26** matches CI. Two dependencies are pinned by release tag in `pyproject.toml` and `uv.lock`:
+The package on this line is **0.23.1** and requires **Python 3.13+**. [uv](https://docs.astral.sh/uv/) **0.11.26** matches CI. Two dependencies are pinned by release tag in `pyproject.toml` and `uv.lock`:
 
 | Package | Repository | Tag |
 |---|---|---|
@@ -172,7 +172,7 @@ Pull requests run the same script with `--fixtures`. That path installs the chec
 
 ## Release and versioning
 
-The version in `pyproject.toml` is **0.23.0**. GitHub release [v0.24.0](https://github.com/hyperme-sh/controlplane-api/releases/tag/v0.24.0) is the immutable stable distribution recorded under `releases/accepted/`. Automatic package prereleases are not published. A stable release is a separate `v*` tag.
+The version in `pyproject.toml` is **0.23.1**. GitHub release [v0.24.0](https://github.com/hyperme-sh/controlplane-api/releases/tag/v0.24.0) is the immutable stable distribution recorded under `releases/accepted/`. Automatic package prereleases are not published. A stable release is a separate `v*` tag.
 
 Channel behavior, the `test-<commit>` snapshots, and the stable tag workflow are documented in [docs/releasing.md](docs/releasing.md). Admission steps for a candidate bundle are in [docs/release-policy.md](docs/release-policy.md).
 
