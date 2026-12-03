@@ -17,7 +17,7 @@ def test_all_public_modules_import_without_legacy_services():
 
 
 @pytest.mark.parametrize('name,ref', [
-    ('controlplane-identity', 'v0.15.0'),
+    ('controlplane-identity', 'v0.16.0'),
     ('controlplane-events', 'v0.1.2'),
 ])
 def test_dependency_metadata(name, ref):

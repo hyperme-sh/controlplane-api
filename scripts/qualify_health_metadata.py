@@ -9,6 +9,7 @@ from export_release_contract import snapshot
 from verify_release_candidate import verify
 
 ROOT = Path(__file__).resolve().parents[1]
+_IDENTITY_REQUIREMENT = b'Requires-Dist: controlplane-identity @ git+https://github.com/hyperme-sh/controlplane-identity.git@'
 
 
 def prove(before, after, definition, installer):
@@ -55,7 +56,13 @@ def qualify(wheel, output):
         marker = b'License-File: NOTICE\n'
         if metadata.count(marker) != 1:
             raise ValueError('Expected exactly one owner NOTICE metadata field')
-        installer['METADATA'] = hashlib.sha256(metadata.replace(marker, b'', 1)).hexdigest()
+        identity_pin = _IDENTITY_REQUIREMENT + b'v0.16.0\n'
+        if metadata.count(identity_pin) != 1:
+            raise ValueError('Expected the reviewed Identity v0.16.0 dependency')
+        previous_metadata = metadata.replace(marker, b'', 1).replace(
+            identity_pin, _IDENTITY_REQUIREMENT + b'v0.15.0\n', 1
+        )
+        installer['METADATA'] = hashlib.sha256(previous_metadata).hexdigest()
         del installer['licenses/NOTICE']
     before = json.loads(baseline)
     after = json.loads(contract)
