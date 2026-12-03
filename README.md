@@ -41,7 +41,7 @@ The package on this line is **0.23.0** and requires **Python 3.13+**. [uv](https
 
 | Package | Repository | Tag |
 |---|---|---|
-| `controlplane-identity` | [hyperme-sh/controlplane-identity](https://github.com/hyperme-sh/controlplane-identity) | `v0.15.0` |
+| `controlplane-identity` | [hyperme-sh/controlplane-identity](https://github.com/hyperme-sh/controlplane-identity) | `v0.16.0` |
 | `controlplane-events` | [hyperme-sh/controlplane-events](https://github.com/hyperme-sh/controlplane-events) | `v0.1.2` |
 
 The stable tag [`v0.24.0`](https://github.com/hyperme-sh/controlplane-api/releases/tag/v0.24.0) is a published build whose wheel is `controlplane_api-0.24.0`. Automatic package prereleases are not published. Channel rules are in [docs/releasing.md](docs/releasing.md).
