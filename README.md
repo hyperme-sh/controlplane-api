@@ -29,7 +29,7 @@ Importing `controlplane_api.config` builds one `Settings` object for the process
 
 `Settings` loads `.env` and the process environment (pydantic-settings). Empty strings for Keycloak URLs fall back to a local realm at `http://localhost:8081/realms/controlplane`. Shared secrets that match a published development default are treated as unset, so API-key exchange and the api-keys internal token fail closed until a deployment sets its own values.
 
-Configure the shared PostgreSQL connection with `DATABASE_URL`. The shared settings no longer configure a cache endpoint, job broker, or job result backend. Adopt this settings change after the Core HTTP cache and job migration.
+Configure the shared PostgreSQL connection with `DATABASE_URL`; the settings default carries no credential. The shared settings no longer configure a cache endpoint, job broker, or job result backend. Adopt this settings change after the Core HTTP cache and job migration.
 
 Operator claims (`operator:console`, `operator:support`, `operator:program`, `operator:resolve`, `org:manage`, `org:own`) are explicit permission strings. `register_plugin` accepts a declaration from trusted code in this process, requires `id`, `title`, `kind` (`builtin` or `slot`), and `permission`, and rejects a duplicate id.
 

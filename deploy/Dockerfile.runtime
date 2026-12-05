@@ -1,12 +1,12 @@
 # Only qualified wheel bytes and hashed registry requirements enter this context.
 FROM python:3.15-slim-bookworm AS build
 WORKDIR /build
-RUN pip install --no-cache-dir uv==0.11.26
+RUN pip install --no-cache-dir --only-binary :all: uv==0.11.26
 COPY requirements.txt ./
-RUN uv venv /opt/api && uv pip sync --python /opt/api/bin/python --require-hashes requirements.txt
+RUN uv venv /opt/api && uv pip sync --python /opt/api/bin/python --no-build --require-hashes requirements.txt
 COPY dependencies/ ./dependencies/
 COPY *.whl ./
-RUN uv pip install --python /opt/api/bin/python --no-deps dependencies/*.whl ./*.whl && uv pip check --python /opt/api/bin/python
+RUN uv pip install --python /opt/api/bin/python --no-deps --no-build dependencies/*.whl ./*.whl && uv pip check --python /opt/api/bin/python
 # This HTTP service does not ship Jupyter notebook frontend assets.
 RUN rm -rf /opt/api/share/jupyter
 COPY licenses/ ./licenses/
