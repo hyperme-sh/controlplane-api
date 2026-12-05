@@ -67,3 +67,14 @@ def test_bound_identity_uses_rotating_settings(monkeypatch):
     assert try_decode_api_key_session_jwt(token)
     monkeypatch.setattr(configuration, '_configured', valid())
     assert try_decode_api_key_session_jwt(token) is None
+
+
+def test_database_url_default_carries_no_credential(monkeypatch):
+    monkeypatch.delenv('DATABASE_URL', raising=False)
+    default = Settings(_env_file=None, **{CURRENT: '', INTERNAL: ''}).database_url
+    assert '@' not in default and default.startswith('postgresql+asyncpg://')
+
+
+def test_database_url_comes_from_the_environment(monkeypatch):
+    monkeypatch.setenv('DATABASE_URL', 'postgresql+asyncpg://app@db.example:5432/tenant')
+    assert Settings(_env_file=None, **{CURRENT: '', INTERNAL: ''}).database_url == 'postgresql+asyncpg://app@db.example:5432/tenant'
