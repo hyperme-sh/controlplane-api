@@ -11,7 +11,7 @@ def classify(findings, layers, manifest, baseline):
     unexpected = []
     for finding in findings:
         filename, separator, member = finding['File'].partition('!')
-        path = Path(filename).resolve()
+        path = Path(filename).resolve()  # NOSONAR: operator/CI tooling; paths are the caller's own arguments
         try:
             rel = path.relative_to(layers.resolve())
         except ValueError:

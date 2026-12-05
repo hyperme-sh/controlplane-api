@@ -25,9 +25,8 @@ class Settings(BaseSettings):
             raise ValueError("Smoke session marker must be a separate nonempty claim")
         return value
 
-    database_url: str = (
-        "postgresql+asyncpg://controlplane:controlplane123@localhost:5432/controlplane"
-    )
+    # No built-in credential: deployments and local runs supply DATABASE_URL.
+    database_url: str = "postgresql+asyncpg://localhost:5432/controlplane"
 
     # Deployment declares the smoke identity and workflow; core owns verification.
     smoke_oidc_enable_env: str = "HYPERMESH_SMOKE_OIDC"

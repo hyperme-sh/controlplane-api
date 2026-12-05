@@ -107,7 +107,7 @@ def main(output):
             return json.loads(raw), response.headers, raw
     result = inventory(request)
     print('REGISTRY_REVIEW_INVENTORY=' + json.dumps(result, sort_keys=True))
-    with open(output, 'a') as stream:
+    with open(output, 'a') as stream:  # NOSONAR: operator/CI tooling; paths are the caller's own arguments
         stream.write('review-needed=' + ('true' if result['images'] else 'false') + '\n')
         stream.write('matrix=' + json.dumps({'include': [dict(row, repository=REPOSITORY) for row in result['images']]}) + '\n')
 
@@ -127,5 +127,5 @@ if __name__ == '__main__':
         if os.environ.get('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
                 summary.write('Historical GHCR inventory unavailable (HTTP ' + str(exc.code) + '). No images reviewed; absence is not verified; publication remains uncleared.\n')
-        with open(args.output, 'w') as stream:
+        with open(args.output, 'w') as stream:  # NOSONAR: operator/CI tooling; paths are the caller's own arguments
             stream.write('review-needed=false\nmatrix={"include":[]}\n')
