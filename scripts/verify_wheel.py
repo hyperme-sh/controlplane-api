@@ -1,8 +1,11 @@
 """Verify distribution contents match the current runtime and protocol files."""
+from email.parser import BytesParser
 from pathlib import Path
 import sys
+import tomllib
 import zipfile
 root = Path(__file__).resolve().parents[1]
+project = tomllib.loads((root / 'pyproject.toml').read_text())['project']
 expected = {p.relative_to(root / 'src').as_posix(): p.read_bytes()
             for p in (root / 'src').rglob('*')
             if p.is_file() and '__pycache__' not in p.parts}
@@ -12,9 +15,10 @@ if resource.exists():
 wheel, = Path(sys.argv[1]).glob('*.whl')
 with zipfile.ZipFile(wheel) as archive:
     names = archive.namelist()
-    from email.parser import BytesParser
     metadata_name, = (name for name in names if name.endswith('.dist-info/METADATA'))
     metadata = BytesParser().parsebytes(archive.read(metadata_name))
+    assert metadata.get_all('Name') == [project['name']], 'Wrong or ambiguous distribution name'
+    assert metadata.get_all('Version') == [project['version']], 'Wrong or ambiguous distribution version'
     assert metadata['License-Expression'] == 'Apache-2.0', 'Missing SPDX license'
     license_name, = (name for name in names if name.endswith('.dist-info/licenses/LICENSE'))
     assert archive.read(license_name) == (root / 'LICENSE').read_bytes(), 'License text differs'
