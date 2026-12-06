@@ -92,3 +92,22 @@ def test_capture_writes_only_private_tenant_log():
         assert 'tenant-one' in stream.read()
     with pytest.raises(ValueError):
         asyncio.run(capture_audit_log(AuditLogDto(entity='unit', action='read', tenant_id='../escape')))
+
+
+def test_audit_timestamp_is_created_per_record(monkeypatch):
+    from datetime import datetime
+    from controlplane_api.dtos import audit
+
+    times = iter((datetime(2026, 1, 1), datetime(2026, 1, 2)))
+
+    class Clock:
+        @staticmethod
+        def now():
+            return next(times)
+
+    monkeypatch.setattr(audit, 'datetime', Clock)
+    first = audit.AuditLogDto(entity='unit', action='read')
+    second = audit.AuditLogDto(entity='unit', action='read')
+    explicit = audit.AuditLogDto(entity='unit', action='read', timestamp=first.timestamp)
+    assert (first.timestamp, second.timestamp) == ('2026-01-01T00:00:00', '2026-01-02T00:00:00')
+    assert explicit.timestamp == first.timestamp
