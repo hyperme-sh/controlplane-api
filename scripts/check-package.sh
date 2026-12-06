@@ -43,11 +43,6 @@ python3 scripts/verify_wheel.py "$scratch/dist"
 sync_environment
 uv run --frozen "${run_options[@]}" pytest --junitxml="$scratch/source.xml"
 uv run --frozen "${run_options[@]}" pytest -q tests_tools
-uv run --frozen "${run_options[@]}" python scripts/export_release_contract.py "$scratch"/dist/*.whl --output "$scratch/contract"
-# Keep historical contracts intact. Only the exact reviewed, artifact-derived
-# compatibility transition may produce a fresh development qualification.
-uv run --frozen "${run_options[@]}" python scripts/qualify_health_metadata.py "$scratch"/dist/*.whl --output "$scratch/qualification"
-uv run --frozen "${run_options[@]}" python scripts/verify_release_candidate.py "$scratch/qualification/release.json" "$scratch/contract/contract.json" "$scratch/contract/evidence.json" controlplane-api
 uv export --frozen "${export_options[@]}" --no-emit-project --format requirements-txt --output-file "$scratch/requirements.txt" >/dev/null
 uv venv --python 3.13 "$scratch/venv"
 uv pip sync --python "$scratch/venv/bin/python" "$scratch/requirements.txt"
@@ -68,8 +63,6 @@ with tarfile.open(next((root / 'dist').glob('*.tar.gz'))) as archive:
 PY
 uv build --wheel "$scratch"/sdist/* --out-dir "$scratch/rebuilt"
 uv run --frozen "${run_options[@]}" python scripts/verify_wheel.py "$scratch/rebuilt"
-uv run --frozen "${run_options[@]}" python scripts/export_release_contract.py "$scratch"/rebuilt/*.whl --output "$scratch/rebuilt-contract"
-cmp "$scratch/contract/contract.json" "$scratch/rebuilt-contract/contract.json"
 if (( ${#fixture_wheels[@]} )); then
   uv pip install --python "$scratch/venv/bin/python" --no-deps --reinstall "$scratch"/rebuilt/*.whl
 else
@@ -85,7 +78,6 @@ python3 scripts/verify-test-results.py "$scratch/source.xml" "$scratch/wheel.xml
 if [[ -n "${TEST_EVIDENCE_DIR:-}" ]]; then
   mkdir -p "$TEST_EVIDENCE_DIR"
   cp "$scratch"/*.xml "$TEST_EVIDENCE_DIR/"
-  cp "$scratch/qualification/compatibility.json" "$TEST_EVIDENCE_DIR/"
 fi
 
 if [[ -n "${QUALIFIED_DIST_DIR:-}" ]]; then

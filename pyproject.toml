@@ -25,7 +25,7 @@ packages = ["src/controlplane_api"]
 allow-direct-references = true
 
 [tool.hatch.build.targets.sdist]
-include = ["LICENSE", "NOTICE", "/src", "/tests", "/scripts", "/compatibility", "/releases/candidate", "/pyproject.toml", "/uv.lock", "/README.md"]
+include = ["LICENSE", "NOTICE", "/src", "/tests", "/scripts", "/pyproject.toml", "/uv.lock", "/README.md"]
 
 [dependency-groups]
 dev = ["pytest>=8.4.0", "httpx2>=2.16.0"]
