@@ -166,13 +166,13 @@ uv sync --frozen
 bash scripts/check-package.sh
 ```
 
-`scripts/check-package.sh` checks `uv.lock`, builds a wheel and sdist, runs the test suite from the source tree, from that wheel installed outside the checkout, and from a wheel rebuilt from the sdist. The two wheels must carry the same runtime sources, and their exported release contracts must match.
+`scripts/check-package.sh` checks `uv.lock`, builds a wheel and sdist, runs the test suite from the source tree, from that wheel installed outside the checkout, and from a wheel rebuilt from the sdist. CI verifies both wheels and checks the original distribution hashes after the installed tests.
 
-Pull requests run the same script with `--fixtures`. That path installs the checked-in wheels in `tests_artifacts/dependencies` for `controlplane-identity` and `controlplane-events`. Main validation resolves those pinned tags from Git. See [docs/releasing.md](docs/releasing.md) for qualification records and stable tags.
+Pull requests run the same script with `--fixtures`. That path installs the checked-in wheels in `tests_artifacts/dependencies` for `controlplane-identity` and `controlplane-events`. Main validation resolves those pinned tags from Git. See [docs/releasing.md](docs/releasing.md) for the release channels.
 
 ## Release and versioning
 
-The version in `pyproject.toml` is **0.23.1**. GitHub release [v0.24.0](https://github.com/hyperme-sh/controlplane-api/releases/tag/v0.24.0) is the immutable stable distribution recorded under `releases/accepted/`. Automatic package prereleases are not published. A stable release is a separate `v*` tag.
+The version in `pyproject.toml` is **0.23.1**. GitHub release [v0.24.0](https://github.com/hyperme-sh/controlplane-api/releases/tag/v0.24.0) identifies the published distribution by its immutable version tag. Automatic package prereleases are not published. A stable release is a separate `v*` tag.
 
 Channel behavior, the `test-<commit>` snapshots, and the stable tag workflow are documented in [docs/releasing.md](docs/releasing.md). Admission steps for a candidate bundle are in [docs/release-policy.md](docs/release-policy.md).
 
