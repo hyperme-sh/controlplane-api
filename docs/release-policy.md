@@ -15,3 +15,7 @@ qualification flow](https://github.com/hyperme-sh/spanopticon/blob/main/docs/rel
 ## Test qualification and stable acceptance
 
 `test-<commit>` snapshots and the stable `v0.24.0` release are described in [releasing.md](releasing.md). Automatic package prereleases are not published.
+
+For v0.24.0, the original record gives the release ID, source revision and
+whole-artifact digests for the wheel, sdist and release manifest.
+[Archived v0.24.0 provenance](https://github.com/hyperme-sh/controlplane-api/blob/8db49046c978d2f1cda94b44a97e42b82a80bb49/releases/accepted/provenance.json)
