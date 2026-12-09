@@ -112,9 +112,9 @@ async def capture_audit_log(
 
 
 def get_sso_redirect_uri(provider_name: str, domain: Optional[str] = None) -> str:
-    local_domain = domain if domain else get_host_main_domain_name()
-    if settings.fastapi_env == "production":
-        return f"https://{local_domain}/api/v1/account/sso/{provider_name}/callback"
-        
-    return f"http://{local_domain}:3000/api/v1/account/sso/{provider_name}/callback"
-    
+    host = domain or get_host_main_domain_name()
+    callback = f"/api/v1/account/sso/{provider_name}/callback"
+    loopback = host.lower() in {"localhost", "127.0.0.1", "[::1]"}
+    if loopback and not is_production_environment():
+        return f"http://{host}:3000{callback}"
+    return f"https://{host}{callback}"
