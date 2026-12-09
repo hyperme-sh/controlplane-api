@@ -29,19 +29,10 @@ def add_optional_service_cors(
     """If ``env_var`` or ``default_origins`` lists origins, register CORSMiddleware; else allow all."""
     raw = os.environ.get(env_var) or default_origins
     origins = parse_cors_origins(raw)
-    if origins:
-        app.add_middleware(
-            CORSMiddleware,
-            allow_origins=origins,
-            allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
-        )
-    else:
-        app.add_middleware(
-            CORSMiddleware,
-            allow_origins=["*"],
-            allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
-        )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins or ["*"],
+        allow_credentials=bool(origins) and "*" not in origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
