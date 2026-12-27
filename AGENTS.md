@@ -15,7 +15,7 @@ issues.
 Never add checked-in per-file hash contracts or packaged-file sha256 manifests
 for releases. A version tag identifies a release; digests only verify it.
 
-Versions continue to advance below 0.24. Coordinate the move to 0.24 once
+Coordinate the move to 0.24 once
 v0 is stable in production, then aim to align service major and minor versions.
 
 Never create, change, move or delete version tags, or create, publish, promote,
