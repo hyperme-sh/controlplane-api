@@ -122,7 +122,12 @@ register_plugin({
 assert plugin_by_id("example.local")["actions"] == ["inspect"]
 ```
 
-Event names used on the bus are constants, for example `PAYMENT_SUCCEEDED_V1` (`payment.succeeded.v1`) and `LISTING_CREATED_V1` (`listing.created.v1`) in `controlplane_api.event_types`.
+Each producer writes events to a PostgreSQL outbox in its own schema.
+The `controlplane-events` relay delivers them over HTTP to the consumer's
+`POST /internal/events` endpoint. Each consumer uses its own database for
+its inbox. This package supplies event names such as `PAYMENT_SUCCEEDED_V3`
+(`payment.succeeded.v3`) and `LISTING_CREATED_V1` (`listing.created.v1`)
+in `controlplane_api.event_types`.
 
 ## How Hypermesh uses it
 
@@ -140,7 +145,7 @@ Host agents and the visor talk to the control plane over HTTP. Each control-plan
 
 **Pricing rounds.** The control plane calls the separate [hypermesh-pricing](https://github.com/hyperme-sh/hypermesh-pricing) engine, then `record_pricing_round`. A failed round increments `hypermesh_pricing_rounds_total{result="failure"}`. A round that persisted increments `result="run"` and sets `hypermesh_pricing_round_last_success_timestamp_seconds`.
 
-**Payment and host binding.** `HYPERMESH_INTERNAL_TOKEN` is the internal credential for Hypermesh `POST /internal/payment-succeeded` and for complete and payout routes that accept either an owner session or this token. `PAYMENT_INTERNAL_TOKEN` is the matching credential toward payment-service. In production the Hypermesh service consumes `payment.succeeded.v1` from the event bus (the Postgres events table, or Azure Service Bus when `AZURE_SERVICE_BUS_CONNECTION_STRING` is set). The string constant for that event is `PAYMENT_SUCCEEDED_V1`. `auth_host_binding_url` is the Hypermesh owner URL auth uses to resolve a host identity, with `host_binding_internal_token` (at least 32 characters). `hypermesh_url` defaults to `http://127.0.0.1:8010`.
+**Payment and host binding.** `HYPERMESH_INTERNAL_TOKEN` is the internal credential for Hypermesh `POST /internal/payment-succeeded` and for complete and payout routes that accept either an owner session or this token. `PAYMENT_INTERNAL_TOKEN` is the matching credential toward payment-service. `auth_host_binding_url` is the Hypermesh owner URL auth uses to resolve a host identity, with `host_binding_internal_token` (at least 32 characters). `hypermesh_url` defaults to `http://127.0.0.1:8010`.
 
 **Operator console.** Built-in declarations in `controlplane_api.config.operator_plugins` name the Hypermesh plugins the console may call. They are not the HTTP handlers.
 

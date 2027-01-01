@@ -37,7 +37,35 @@ def test_settings_schema_contains_no_cache_or_broker_fields():
 
     for name, field in Settings.model_fields.items():
         values = (name, field.alias, field.validation_alias, field.serialization_alias, field.default)
-        assert all(term not in repr(values).lower() for term in ("redis", "celery")), name
+        assert all(term not in repr(values).lower() for term in ("redis", "celery", "azure_service_bus")), name
+
+
+@pytest.mark.parametrize("source", ["environment", "dotenv"])
+def test_retired_transport_cannot_select_event_consumer(monkeypatch, tmp_path, source):
+    from unittest.mock import Mock
+    from controlplane_api.config import Settings
+    from controlplane_events import http_consumer
+
+    names = ("AZURE_SERVICE_BUS_CONNECTION_STRING", "AZURE_SERVICE_BUS_SUBSCRIPTION")
+    dotenv = None
+    if source == "dotenv":
+        dotenv = tmp_path / ".env"
+        dotenv.write_text("".join(f"{name}=retired\n" for name in names) + "OTHER_SETTING=kept\n")
+    else:
+        for name in names:
+            monkeypatch.setenv(name, "retired")
+    settings = Settings(_env_file=dotenv)
+    assert not {key.upper() for key in settings.model_dump()}.intersection(names)
+    if dotenv:
+        assert settings.other_setting == "kept"
+
+    engine = Mock()
+    monkeypatch.setattr(http_consumer, "create_async_engine", engine)
+    consumer = http_consumer.HttpRoutingConsumer(settings.database_url, {})
+    engine.assert_called_once_with(http_consumer.normalize_async_url(settings.database_url), pool_pre_ping=True)
+    assert consumer.engine is engine.return_value
+    assert any(route.path == "/internal/events" and "POST" in route.methods
+               for route in http_consumer.consumer_router().routes)
 
 
 def test_plain_health_and_version_http(monkeypatch):
