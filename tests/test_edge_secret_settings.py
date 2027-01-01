@@ -1,4 +1,4 @@
-"""Opt-in service startup guard and compatible rotation settings."""
+"""Current edge settings and startup validation."""
 import logging
 import secrets
 import pytest
@@ -13,13 +13,10 @@ def valid(**overrides):
     return Settings(_env_file=None, **(values | overrides))
 
 
-@pytest.mark.parametrize('name', [CURRENT, INTERNAL, CURRENT+'_PREVIOUS', INTERNAL+'_PREVIOUS'])
+@pytest.mark.parametrize('name', [CURRENT, INTERNAL])
 @pytest.mark.parametrize('bad', ['', 'x'*31, *_PUBLISHED_API_KEY_SECRETS,
     'dev-'+'x'*48, 'laptop-'+'x'*48, 'replace-with'+'x'*48])
 def test_weak_values_refused_without_disclosure(name, bad, caplog):
-    if name.endswith('_PREVIOUS') and not bad:
-        valid(**{name:bad}).require_edge_secrets()
-        return  # Optional previous values default to empty.
     settings=valid(**{name:bad})
     with pytest.raises(ValueError, match=name) as caught:
         settings.require_edge_secrets()
@@ -38,33 +35,34 @@ def test_defaults_strict_and_explicit_opt_out():
     valid().require_edge_secrets()
 
 
-@pytest.mark.parametrize('target', [INTERNAL, CURRENT+'_PREVIOUS', INTERNAL+'_PREVIOUS'])
-def test_reused_secrets_refused(target):
-    value=secrets.token_hex(24)
-    with pytest.raises(ValueError, match=target):
-        valid(**{CURRENT:value, target:value}).require_edge_secrets()
+def test_reused_secrets_refused():
+    value = secrets.token_hex(24)
+    with pytest.raises(ValueError, match=INTERNAL):
+        valid(**{CURRENT: value, INTERNAL: value}).require_edge_secrets()
 
 
-def test_rotation_order_and_no_previous_promotion():
-    current, previous, token, old_token = [secrets.token_hex(24) for _ in range(4)]
-    settings=valid(**{CURRENT:current, INTERNAL:token, CURRENT+'_PREVIOUS':previous, INTERNAL+'_PREVIOUS':old_token})
+def test_previous_environment_values_ignored(monkeypatch):
+    for name in (CURRENT, INTERNAL):
+        monkeypatch.setenv(name + "_PREVIOUS", secrets.token_hex(24))
+        assert name.lower() + "_previous" not in Settings.model_fields
+    settings = valid()
     settings.require_edge_secrets()
-    assert settings.usable_api_key_exchange_secrets() == (current,previous)
-    assert settings.usable_api_keys_internal_tokens() == (token,old_token)
-    assert settings.usable_api_key_exchange_secret() == current
-    assert settings.usable_api_keys_internal_token() == token
-    assert valid(**{CURRENT:'', CURRENT+'_PREVIOUS':previous}).usable_api_key_exchange_secrets() == (None,previous)
+    assert settings.usable_api_key_exchange_secrets() == (settings.api_key_exchange_jwt_secret,)
+    assert settings.usable_api_keys_internal_tokens() == (settings.api_keys_internal_token,)
+    missing = valid(**{CURRENT: "", INTERNAL: ""})
+    assert missing.usable_api_key_exchange_secrets() == (None,)
+    assert missing.usable_api_keys_internal_tokens() == (None,)
 
 
-def test_bound_identity_uses_rotating_settings(monkeypatch):
+def test_bound_identity_rejects_previous_secret(monkeypatch):
     import uuid
     from controlplane_identity import configuration
     from controlplane_identity.security.api_key_exchange_jwt import mint_api_key_session_jwt, try_decode_api_key_session_jwt
     previous=secrets.token_hex(24)
     monkeypatch.setattr(configuration, '_configured', valid(**{CURRENT:previous}))
     token=mint_api_key_session_jwt(key_record_id=uuid.uuid4(), tenant_id=uuid.uuid4(), scopes=['chat'])
-    monkeypatch.setattr(configuration, '_configured', valid(**{CURRENT+'_PREVIOUS':previous}))
     assert try_decode_api_key_session_jwt(token)
+    monkeypatch.setenv(CURRENT + "_PREVIOUS", previous)
     monkeypatch.setattr(configuration, '_configured', valid())
     assert try_decode_api_key_session_jwt(token) is None
 
