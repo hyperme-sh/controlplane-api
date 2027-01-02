@@ -1,0 +1,12 @@
+[
+  {
+    "id": "tenant-example-console",
+    "network": "tenant-example",
+    "title": "Example console slot",
+    "kind": "slot",
+    "reads": [],
+    "actions": [],
+    "permission": "operator:console",
+    "empty_reason": "Example tenant console placeholder for pack loader tests."
+  }
+]

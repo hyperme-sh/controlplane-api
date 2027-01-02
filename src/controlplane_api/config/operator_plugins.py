@@ -1,13 +1,9 @@
 """Default operator plugin declarations for the current deployment."""
 from typing import Any
 
-TENNESSEE_EMPTY_REASON = (
-    "Tennessee Windage missions, devices, and reticle are not an operator "
-    "dashboard in this cut. The slot stays empty until that module is written "
-    "in this repo."
-)
+from controlplane_api.config.operator_plugin_extensions import load_extension_plugins
 
-PLUGINS: list[dict[str, Any]] = [
+_BUILTIN_PLUGINS: list[dict[str, Any]] = [
     {
         "id": "hypermesh.aiuditor",
         "network": "hypermesh",
@@ -66,15 +62,22 @@ PLUGINS: list[dict[str, Any]] = [
         "actions": ["ticket_resolve", "grant_resolve", "grant_revoke"],
         "permission": "operator:resolve",
     },
-    {
-        "id": "tennessee-windage",
-        "network": "tennessee-windage",
-        "title": "Tennessee Windage",
-        "kind": "slot",
-        "reads": [],
-        "actions": [],
-        "permission": "operator:console",
-        "empty_reason": TENNESSEE_EMPTY_REASON,
-    },
 ]
+
+
+def _merge_plugin_registries() -> list[dict[str, Any]]:
+    merged = [dict(row) for row in _BUILTIN_PLUGINS]
+    seen = {row["id"] for row in merged}
+    for row in load_extension_plugins():
+        plugin_id = row.get("id")
+        if not isinstance(plugin_id, str) or not plugin_id.strip():
+            raise ValueError("extension plugin id is required")
+        if plugin_id in seen:
+            raise ValueError(f"duplicate operator plugin id: {plugin_id}")
+        seen.add(plugin_id)
+        merged.append(dict(row))
+    return merged
+
+
+PLUGINS: list[dict[str, Any]] = _merge_plugin_registries()
 
