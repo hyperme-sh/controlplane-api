@@ -6,7 +6,7 @@ from typing import Any
 
 from copy import deepcopy
 
-from controlplane_api.config.operator_plugins import PLUGINS, TENNESSEE_EMPTY_REASON
+from controlplane_api.config.operator_plugins import PLUGINS
 
 
 def plugin_registry() -> list[dict[str, Any]]:
@@ -48,4 +48,4 @@ def register_plugin(plugin: dict[str, Any]) -> None:
         raise ValueError("Plugin ID is already registered")
     PLUGINS.append(deepcopy(plugin))
 
-__all__ = ["PLUGINS", "TENNESSEE_EMPTY_REASON", "plugin_registry", "plugin_by_id", "registry_has_payments", "known_action", "register_plugin"]
+__all__ = ["PLUGINS", "plugin_registry", "plugin_by_id", "registry_has_payments", "known_action", "register_plugin"]
